@@ -1,33 +1,34 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
+import 'app_palette.dart';
 import 'brand_colors.dart';
 
-/// builds the light/dark themes for either design language. Android
-/// (Material 3 Expressive) gets wallpaper based dynamic color when
-/// available (Android 12+) and brand green otherwise, the full surface
-/// container ladder for depth, pill buttons that square off when pressed,
+/// builds the light/dark themes for either design language and any
+/// [AppPalette]. Android (Material 3 Expressive) gets wallpaper based
+/// dynamic color when available (Android 12+, WalkQuest palette only, a
+/// palette you picked yourself always wins) and the palette otherwise,
+/// the full surface container ladder for depth, pill buttons that square off when pressed,
 /// secondary colored nav labels and predictive back. iOS (Liquid Glass
 /// style) gets brand faithful colors, grouped backgrounds (#F2F2F7 /
 /// black), capsule buttons and Cupertino page transitions
 class AppTheme {
   AppTheme._();
 
-  static const Color brand = Color(0xFF0E9F6E);
-
   static ThemeData build({
     required Brightness brightness,
     required TargetPlatform platform,
+    AppPalette palette = AppPalette.walkquest,
     Color? dynamicSeed,
   }) {
     final ios = platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
     final dark = brightness == Brightness.dark;
 
-    var scheme = ColorScheme.fromSeed(
-      seedColor: (!ios && dynamicSeed != null) ? dynamicSeed : brand,
+    var scheme = colorScheme(
+      palette: palette,
       brightness: brightness,
-      dynamicSchemeVariant:
-          ios ? DynamicSchemeVariant.fidelity : DynamicSchemeVariant.vibrant,
+      ios: ios,
+      dynamicSeed: dynamicSeed,
     );
     if (ios) scheme = _iosSurfaces(scheme, dark);
 
@@ -132,6 +133,62 @@ class AppTheme {
         space: 1,
       ),
     );
+  }
+
+  /// the generated color roles for a palette. primary comes from the main
+  /// seed, then secondary and tertiary (when the palette sets them) get
+  /// their own tonal palettes so the purple stays purple, the charcoal stays
+  /// charcoal and the gold stays gold, in light and dark
+  static ColorScheme colorScheme({
+    required AppPalette palette,
+    required Brightness brightness,
+    required bool ios,
+    Color? dynamicSeed,
+  }) {
+    final useWallpaper = !ios && dynamicSeed != null && palette == AppPalette.walkquest;
+    final variant = (ios || palette.isCustom)
+        ? DynamicSchemeVariant.fidelity
+        : DynamicSchemeVariant.vibrant;
+
+    var scheme = ColorScheme.fromSeed(
+      seedColor: useWallpaper ? dynamicSeed : palette.primary,
+      brightness: brightness,
+      dynamicSchemeVariant: variant,
+    );
+    if (useWallpaper) return scheme;
+
+    ColorScheme role(Color seed) => ColorScheme.fromSeed(
+          seedColor: seed,
+          brightness: brightness,
+          dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
+        );
+    if (palette.secondary case final seed?) {
+      final r = role(seed);
+      scheme = scheme.copyWith(
+        secondary: r.primary,
+        onSecondary: r.onPrimary,
+        secondaryContainer: r.primaryContainer,
+        onSecondaryContainer: r.onPrimaryContainer,
+        secondaryFixed: r.primaryFixed,
+        secondaryFixedDim: r.primaryFixedDim,
+        onSecondaryFixed: r.onPrimaryFixed,
+        onSecondaryFixedVariant: r.onPrimaryFixedVariant,
+      );
+    }
+    if (palette.tertiary case final seed?) {
+      final r = role(seed);
+      scheme = scheme.copyWith(
+        tertiary: r.primary,
+        onTertiary: r.onPrimary,
+        tertiaryContainer: r.primaryContainer,
+        onTertiaryContainer: r.onPrimaryContainer,
+        tertiaryFixed: r.primaryFixed,
+        tertiaryFixedDim: r.primaryFixedDim,
+        onTertiaryFixed: r.onPrimaryFixed,
+        onTertiaryFixedVariant: r.onPrimaryFixedVariant,
+      );
+    }
+    return scheme;
   }
 
   /// iOS grouped-list surfaces (system grouped background colors)

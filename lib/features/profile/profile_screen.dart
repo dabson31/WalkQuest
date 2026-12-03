@@ -11,6 +11,7 @@ import '../../core/state/app_settings.dart';
 import '../../core/theme/brand_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/stat_tile.dart';
+import 'widgets/palette_picker.dart';
 
 /// profile, daily goal, personal stats, how points work and appearance
 /// (theme + design language preview)
@@ -154,21 +155,28 @@ class ProfileScreen extends StatelessWidget {
                   onChanged: app.setThemeMode,
                 ),
                 const SizedBox(height: 20),
-                Text('Design preview', style: theme.textTheme.titleSmallEmphasized),
+                Text('Colors', style: theme.textTheme.titleSmallEmphasized),
+                const SizedBox(height: 12),
+                PalettePicker(
+                  selected: settings.palette,
+                  onChanged: app.setPalette,
+                ),
+                const SizedBox(height: 20),
+                Text('Design', style: theme.textTheme.titleSmallEmphasized),
                 const SizedBox(height: 8),
                 AdaptiveSegmented<PlatformStyle>(
                   segments: const {
-                    PlatformStyle.auto: 'Auto',
-                    PlatformStyle.material: 'Android',
                     PlatformStyle.cupertino: 'iOS',
+                    PlatformStyle.material: 'Android',
+                    PlatformStyle.auto: 'Device',
                   },
                   selected: settings.style,
                   onChanged: app.setPlatformStyle,
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Auto follows your phone. Switch to compare the Material 3 '
-                  'Expressive and iOS Liquid Glass designs on one device.',
+                  'iOS Liquid Glass is the standard look. Switch to Android to '
+                  'compare Material 3 Expressive, or Device to follow your phone.',
                   style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
                 ),
               ],

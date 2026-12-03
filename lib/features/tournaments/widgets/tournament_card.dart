@@ -89,11 +89,17 @@ class TournamentCard extends StatelessWidget {
                   style: theme.textTheme.displaySmallEmphasized.tabular.copyWith(color: fg),
                 ),
                 const SizedBox(width: 10),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
-                  child: Text(
-                    'your rank · ${formatNumber(app.tournamentSteps(t))} steps',
-                    style: theme.textTheme.bodyMedium?.copyWith(color: fgMuted),
+                // takes whatever space the rank number leaves and wraps
+                // to a second line instead of overflowing on small phones
+                Flexible(
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Text(
+                      'your rank · ${formatNumber(app.tournamentSteps(t))} steps',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium?.copyWith(color: fgMuted),
+                    ),
                   ),
                 ),
               ],

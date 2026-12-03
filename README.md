@@ -143,8 +143,8 @@ Example: 7,000 steps, goal 6,000, 1-day streak → 70 + 50 + 10 = **130 points**
    participation, the weekly trend and the suggested action, then tap **Copy weekly
    report**. Back on Leagues, tap **Join** and enter `ACME-2026`. Then tap **Host a league**, pick *Starter*, create it, copy the invite code, and add a challenge. Try to add a second one: the Starter plan limit blocks it (the upsell).
 4. **Rewards:** redeem the free Starbucks drink and show the code.
-5. **Profile → Appearance → Design preview:** switch between *Android* and *iOS*
-   on the same phone to show both design languages, and try *Dark*.
+5. **Profile → Appearance:** pick a color theme (try *Dusk*), switch **Design**
+   from *iOS* to *Android* on the same phone to show both design languages, and try *Dark*.
 
 ---
 
@@ -152,8 +152,23 @@ Example: 7,000 steps, goal 6,000, 1-day streak → 70 + 50 + 10 = **130 points**
 
 WalkQuest follows **Material 3 Expressive** on Android and the **iOS 26 Liquid
 Glass** design language on iPhone. Screens are written once; a small design layer
-(`lib/core/design/`) renders the right version. *Profile → Appearance → Design
-preview* switches between them on any device.
+(`lib/core/design/`) renders the right version. **The iOS look is the standard
+one**: the app opens in it on every phone, and *Profile → Appearance → Design*
+switches to Android (or *Device* to follow the phone).
+
+**Color themes** (*Profile → Appearance → Colors*, saved on the phone). Each is up
+to three key colors; the full scheme, containers and dark mode are generated from
+them so contrast stays right:
+
+| Theme | Primary | Secondary | Tertiary |
+|---|---|---|---|
+| **WalkQuest** (default) | brand green `#0E9F6E` | derived | derived |
+| **Dusk** | moody purple `#6B4E9B` | charcoal `#36393F` | gold `#E8B931` |
+| **Lagoon** | deep teal `#0E7C86` | navy `#1F3A5F` | coral `#FF7F50` |
+| **Rosewood** | berry rose `#B5485D` | slate indigo `#3D405B` | sage `#81B29A` |
+
+On Android 12+ the WalkQuest theme uses your wallpaper colors (Material You); a
+theme you pick yourself always wins.
 
 | | Android: Material 3 Expressive | iOS: Liquid Glass style |
 |---|---|---|
@@ -161,7 +176,7 @@ preview* switches between them on any device.
 | **Top of page** | Large top app bar that collapses | Bold left-aligned large title; glass toolbar buttons; blur fades in as content scrolls under (scroll-edge effect) |
 | **Motion** | Spring physics everywhere (`AppMotion.expressive`): bouncy *spatial* springs for size/shape, critically-damped *effects* springs for color/opacity, speed matched to element size | Smoother, gel-like springs (`AppMotion.cupertino`) |
 | **Shapes** | Deliberate contrast: pill buttons that square off when pressed, rounded cards, and expressive badges (burst, cookie, pentagon) for the top-3 ranks | Continuous "squircle" corners (`RoundedSuperellipseBorder`) |
-| **Color** | Wallpaper-based **dynamic color** on Android 12+ (brand green fallback); primary / secondary / tertiary containers and the surface-container ladder for depth | Brand-faithful palette on grouped backgrounds (#F2F2F7 / black); tint reserved for the selected tab and status |
+| **Color** | Picked color theme, or wallpaper-based **dynamic color** on Android 12+ for the WalkQuest theme; primary / secondary / tertiary containers and the surface-container ladder for depth | Brand-faithful palette on grouped backgrounds (#F2F2F7 / black); tint reserved for the selected tab and status |
 | **Choices** | Connected **button group**, selected button morphs to a pill | Sliding segmented control |
 | **Sheets & dialogs** | M3 bottom sheet with drag handle; M3 dialog | Half-sheet inset from the edges on glass; Cupertino alert |
 | **Back** | Predictive back gesture | Swipe-back Cupertino transitions |
@@ -334,7 +349,7 @@ flowchart LR
 | **Leagues** | `features/leagues/leagues_screen.dart`, `create_league_screen.dart`, `league_detail_screen.dart`, `widgets/` (tier card, join + challenge sheets) | `leagues`, `joinLeague`, `hostLeague`, `addChallenge`, `canAddChallenge`, `activeChallenges`, `challengeSteps`, `leagueLeaderboard` | `LeagueTier` limits in `data/models/league.dart` |
 | **Company dashboard** | `features/leagues/company_dashboard_screen.dart` | `leagueInsights` | `services/insights/league_insights.dart` |
 | **Rewards** | `features/rewards/rewards_screen.dart` | `rewards`, `canAfford`, `redeem`, `redemptions` | `AppState.redeem` (code generation) |
-| **Profile** | `features/profile/profile_screen.dart` | `setDailyGoal`, `weekSteps`, `settings`, `setThemeMode`, `setPlatformStyle` | `AppSession` (live/demo, reset) |
+| **Profile** | `features/profile/profile_screen.dart` | `setDailyGoal`, `weekSteps`, `settings`, `setThemeMode`, `setPlatformStyle`, `setPalette` | `AppSession` (live/demo, reset) |
 | **Navigation** | `features/shell/home_shell.dart` | — | `core/design/glass_tab_bar.dart` (iOS) |
 | **Step tracking** | `services/step_tracking/*`, `android/.../WalkQuestActivity.kt` | `addSteps` (via stream) | `step_delta.dart`, native permission channel |
 | **Saving** | `data/repositories/persistent_repository.dart` | (behind the interface) | `shared_preferences` |
@@ -360,7 +375,7 @@ lib/
 ├── app.dart                      # root widget: theme, dark mode, dynamic color
 ├── core/
 │   ├── design/                   # the adaptive design layer (see section 3)
-│   │   ├── platform.dart         # context.isCupertino, Design preview setting
+│   │   ├── platform.dart         # context.isCupertino, Design setting (iOS default)
 │   │   ├── motion.dart           # spring tokens, SpringBuilder, PressableScale
 │   │   ├── glass.dart            # Liquid Glass surface (iOS controls only)
 │   │   ├── glass_tab_bar.dart    # floating, shrinking iOS tab bar
@@ -373,9 +388,11 @@ lib/
 │   ├── state/
 │   │   ├── app_state.dart        # the single controller: business logic + rules
 │   │   ├── app_scope.dart        # gives AppState to every screen (InheritedNotifier)
-│   │   └── app_settings.dart     # theme mode + design preview
+│   │   ├── app_settings.dart     # theme mode, color theme, design language
+│   │   └── settings_store.dart   # saves appearance on the phone
 │   ├── theme/
 │   │   ├── app_theme.dart        # light/dark themes for both design languages
+│   │   ├── app_palette.dart      # color themes: WalkQuest, Dusk, Lagoon, Rosewood
 │   │   └── brand_colors.dart     # reward gold & streak colors (contrast-checked)
 │   ├── utils/                    # date + number formatting helpers (plain Dart)
 │   └── widgets/                  # shared UI: leaderboard, stat tile, progress bar...
@@ -401,7 +418,7 @@ lib/
     ├── tournaments/              # Compete tab + tournament detail
     ├── leagues/                  # Leagues tab, host league, league detail, company dashboard, sheets
     ├── rewards/                  # Rewards tab
-    └── profile/                  # goal, stats, appearance, presentation (live/demo)
+    └── profile/                  # goal, stats, appearance (+ palette picker), presentation
 android/app/src/main/kotlin/io/github/dabson31/walkquest/WalkQuestActivity.kt  # Android activity + permission channel
 scripts/
 ├── create_keystore.ps1           # one-time release signing key
@@ -412,7 +429,8 @@ test/
 ├── step_delta_test.dart          # first launch, app closed, phone reboot
 ├── persistent_repository_test.dart # data survives a restart
 ├── league_insights_test.dart     # participation, trend, most improved, report
-└── widget_test.dart              # app boots and tabs switch
+├── app_palette_test.dart         # iOS default, every theme builds, Dusk keeps its colors
+└── widget_test.dart              # app boots in the iOS look and tabs switch
 ```
 
 ### Design choices
@@ -499,8 +517,8 @@ free Apple ID the app works for 7 days before it needs reinstalling.
 - **Reset my data** (live mode) clears your steps, points and reward codes for a clean start.
 - Want a build that's *always* in demo mode (e.g. a phone you hand to judges)?
   `scripts\build_release.ps1 -Demo`
-- Pick your look in **Profile → Appearance**: theme, and *Design preview*
-  Android / iOS to show both design languages on one phone.
+- Pick your look in **Profile → Appearance**: light/dark, a color theme, and
+  *Design* iOS / Android to show both design languages on one phone.
 - Suggested flow: Today → Compete (Monthly Walk Cup) → Leagues → **Northwind → Company
   dashboard** → Copy weekly report → Rewards → redeem a reward.
 - Turn on Do Not Disturb, set the screen timeout to 10 minutes, and charge the phone.

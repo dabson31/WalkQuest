@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/state/app_state.dart';
+import 'core/state/settings_store.dart';
 import 'data/repositories/in_memory_repository.dart';
 import 'data/repositories/persistent_repository.dart';
 import 'data/seed/seed_data.dart';
@@ -36,8 +37,11 @@ AppState createDemoState() => AppState(
 class AppSession extends ChangeNotifier {
   AppSession._(SharedPreferences? prefs, bool isDemo)
       : _prefs = prefs,
+        _settingsStore = prefs == null ? null : SettingsStore(prefs),
         _isDemo = isDemo,
         _state = _build(prefs, isDemo) {
+    if (_settingsStore case final store?) _state.settings.value = store.load();
+    _saveSettingsOf(_state);
     _state.init();
   }
 
@@ -50,6 +54,7 @@ class AppSession extends ChangeNotifier {
   }
 
   final SharedPreferences? _prefs;
+  final SettingsStore? _settingsStore;
   bool _isDemo;
   AppState _state;
 
@@ -92,11 +97,19 @@ class AppSession extends ChangeNotifier {
     final old = _state;
     final next = _build(_prefs, _isDemo);
     next.settings.value = old.settings.value; // keep theme / design preview
+    _saveSettingsOf(next);
     next.init();
     _state = next;
     notifyListeners();
     // dispose after the UI has switched to the new state
     WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+  }
+
+  /// writes the appearance settings to the phone every time they change
+  void _saveSettingsOf(AppState state) {
+    final store = _settingsStore;
+    if (store == null) return;
+    state.settings.addListener(() => store.save(state.settings.value));
   }
 
   @override

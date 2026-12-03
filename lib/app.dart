@@ -61,11 +61,13 @@ class _WalkQuestAppState extends State<WalkQuestApp> {
       theme: AppTheme.build(
         brightness: Brightness.light,
         platform: platform,
+        palette: settings.palette,
         dynamicSeed: lightSeed,
       ),
       darkTheme: AppTheme.build(
         brightness: Brightness.dark,
         platform: platform,
+        palette: settings.palette,
         dynamicSeed: darkSeed,
       ),
       home: const HomeShell(),

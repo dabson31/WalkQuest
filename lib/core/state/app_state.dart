@@ -15,6 +15,7 @@ import '../../services/insights/league_insights.dart';
 import '../../services/points/points_engine.dart';
 import '../../services/step_tracking/step_source.dart';
 import '../design/platform.dart';
+import '../theme/app_palette.dart';
 import '../utils/dates.dart';
 import 'app_settings.dart';
 
@@ -64,6 +65,9 @@ class AppState extends ChangeNotifier {
 
   void setThemeMode(ThemeMode mode) =>
       settings.value = settings.value.copyWith(themeMode: mode);
+
+  void setPalette(AppPalette palette) =>
+      settings.value = settings.value.copyWith(palette: palette);
 
   @override
   void dispose() {

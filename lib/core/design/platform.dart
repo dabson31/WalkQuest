@@ -16,7 +16,7 @@ extension PlatformStyleResolve on PlatformStyle {
 
 extension PlatformContext on BuildContext {
   /// true when the iOS (Liquid Glass) design should be used, reads
-  /// [ThemeData.platform] so it follows the Design preview setting
+  /// [ThemeData.platform] so it follows the Design setting
   bool get isCupertino {
     final platform = Theme.of(this).platform;
     return platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;

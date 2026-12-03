@@ -65,18 +65,25 @@ class DashboardScreen extends StatelessWidget {
             children: [
               StepRing(steps: steps, goal: app.user.dailyGoal),
               const SizedBox(height: 20),
+              // three equal columns so big numbers or a narrow phone
+              // can't push the row off the card
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
-                  _MiniStat(
-                    label: 'Distance',
-                    value: formatKm(ActivityStats.distanceMeters(steps)),
+                  Expanded(
+                    child: _MiniStat(
+                      label: 'Distance',
+                      value: formatKm(ActivityStats.distanceMeters(steps)),
+                    ),
                   ),
-                  _MiniStat(
-                    label: 'Calories',
-                    value: '${ActivityStats.calories(steps)} kcal',
+                  Expanded(
+                    child: _MiniStat(
+                      label: 'Calories',
+                      value: '${ActivityStats.calories(steps)} kcal',
+                    ),
                   ),
-                  _MiniStat(label: 'Points today', value: '+${app.todayPoints}'),
+                  Expanded(
+                    child: _MiniStat(label: 'Points today', value: '+${app.todayPoints}'),
+                  ),
                 ],
               ),
               const SizedBox(height: 20),
@@ -211,10 +218,17 @@ class _MiniStat extends StatelessWidget {
     final theme = Theme.of(context);
     return Column(
       children: [
-        Text(value, style: theme.textTheme.titleMediumEmphasized.tabular),
+        // shrinks the number a bit instead of overflowing when it's long
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(value, maxLines: 1, style: theme.textTheme.titleMediumEmphasized.tabular),
+        ),
         const SizedBox(height: 2),
         Text(
           label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
           style: theme.textTheme.bodySmall
               ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
         ),
