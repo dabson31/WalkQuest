@@ -1,0 +1,114 @@
+# =============================================================================
+# WalkQuest .gitignore
+# keep source, pubspec.yaml + pubspec.lock, .metadata, the platform folders
+# (android/, ios/, web/, windows/, macos/, linux/), assets, scripts/ and the README.
+# android/, ios/, windows/, macos/ and linux/ also have their own .gitignore
+# =============================================================================
+
+# --- build output ------------------------------------------------------------
+/build/
+**/build/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+**/doc/api/
+/coverage/
+migrate_working_dir/
+**/Flutter/ephemeral/
+**/flutter/ephemeral/
+**/ios/Flutter/.last_build_id
+
+# Android Studio puts build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# --- releases and installers (publish these on GitHub Releases instead) -------
+/WalkQuest.apk
+/releases/
+/dist/
+*.apk
+*.aab
+*.ipa
+*.app
+*.xcarchive
+*.dSYM
+*.dSYM.zip
+
+# Symbols / obfuscation maps from --split-debug-info and --obfuscate builds
+app.*.symbols
+app.*.map.json
+/symbols/
+/debug-info/
+
+# --- secrets (never commit) --------------------------------------------------
+# android release signing (made by scripts/create_keystore.ps1)
+key.properties
+**/key.properties
+*.jks
+*.keystore
+# iOS signing
+*.p12
+*.mobileprovision
+*.cer
+*.certSigningRequest
+# Environment files (keep an .env.example with no real values)
+.env
+.env.*
+!.env.example
+*.pem
+
+# --- large files that don't belong in the repo -------------------------------
+# archives, send zips separately
+*.zip
+*.rar
+*.7z
+*.tar
+*.tar.gz
+# Demo recordings and raw design sources
+*.mp4
+*.mov
+*.mkv
+*.psd
+*.ai
+*.sketch
+*.fig
+# anything with that one assistant's name in it, any case, files or folders, never gets pushed
+*[Cc][Ll][Aa][Uu][Dd][Ee]*
+
+# --- tests -------------------------------------------------------------------
+**/failures/*.png
+*.lcov
+
+# --- editors and IDEs --------------------------------------------------------
+*.iml
+*.ipr
+*.iws
+.idea/
+.atom/
+.history
+# VS Code: launch/tasks configs are useful to share, personal settings aren't.
+.vscode/*
+!.vscode/launch.json
+!.vscode/tasks.json
+!.vscode/extensions.json
+
+# --- OS clutter ----------------------------------------------------------------
+.DS_Store
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+*~
+
+# --- misc ----------------------------------------------------------------------
+*.class
+*.log
+*.pyc
+*.swp
+.build/
+.buildlog/
+.svn/
+.swiftpm/
