@@ -9,11 +9,10 @@ typedef SpringToken = SpringDescription Function(AppMotion motion);
 
 /// spring motion tokens. every animation in the app is a spring, never a
 /// fixed duration tween, so if an animation gets interrupted it just
-/// retargets from its current velocity. spatial springs (position, size,
-/// scale, shape) can overshoot a bit and you pick the speed by element
-/// size, fast for buttons/toggles, default for cards/sheets, slow for full
-/// screen. effects springs (color, opacity) are critically damped so they
-/// never overshoot and alpha never bounces past 100%
+/// retargets from its current velocity. all of them are critically damped
+/// now, nothing bounces or overshoots, you pick the speed by element size,
+/// fast for buttons/toggles, default for cards/sheets, slow for full
+/// screen, effects springs are for color and opacity
 @immutable
 class AppMotion {
   const AppMotion._({
@@ -45,20 +44,20 @@ class AppMotion {
 
   /// Material 3 Expressive motion scheme (Android)
   static final AppMotion expressive = AppMotion._(
-    fastSpatial: _spring(800, 0.6),
-    defaultSpatial: _spring(380, 0.8),
-    slowSpatial: _spring(200, 0.8),
+    fastSpatial: _spring(800, 1),
+    defaultSpatial: _spring(380, 1),
+    slowSpatial: _spring(200, 1),
     fastEffects: _spring(3800, 1),
     defaultEffects: _spring(1600, 1),
     slowEffects: _spring(800, 1),
     reduced: false,
   );
 
-  /// iOS: smooth, gel-like springs with only a hint of bounce
+  /// iOS: a little softer and slower than Android, still no bounce
   static final AppMotion cupertino = AppMotion._(
-    fastSpatial: _spring(600, 0.82),
-    defaultSpatial: _spring(300, 0.86),
-    slowSpatial: _spring(170, 0.9),
+    fastSpatial: _spring(600, 1),
+    defaultSpatial: _spring(300, 1),
+    slowSpatial: _spring(170, 1),
     fastEffects: _spring(3800, 1),
     defaultEffects: _spring(1600, 1),
     slowEffects: _spring(800, 1),
@@ -169,7 +168,7 @@ class _SpringBuilderState extends State<SpringBuilder>
 /// tappable cards feel physical, taps still go through to the child (e.g.
 /// an InkWell)
 class PressableScale extends StatefulWidget {
-  const PressableScale({super.key, required this.child, this.pressedScale = 0.97});
+  const PressableScale({super.key, required this.child, this.pressedScale = 0.98});
 
   final Widget child;
   final double pressedScale;

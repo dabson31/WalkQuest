@@ -94,7 +94,7 @@ class _CreateLeagueScreenState extends State<CreateLeagueScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Payments are simulated in this MVP.',
+            'Payments are simulated in this MVP',
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall
                 ?.copyWith(color: theme.colorScheme.onSurfaceVariant),

@@ -22,7 +22,7 @@ class TournamentsScreen extends StatelessWidget {
         if (monthly != null)
           TournamentCard(tournament: monthly, hero: true)
         else
-          const AppCard(child: Text('No tournament this month yet.')),
+          const AppCard(child: Text('No tournament this month yet')),
         const SectionHeader('Sponsored challenges'),
         for (final t in sponsored) ...[
           TournamentCard(tournament: t),

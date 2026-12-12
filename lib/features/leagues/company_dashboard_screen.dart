@@ -5,11 +5,9 @@ import '../../core/design/adaptive_page.dart';
 import '../../core/design/adaptive_widgets.dart';
 import '../../core/design/app_icons.dart';
 import '../../core/design/motion.dart';
-import '../../core/design/platform.dart';
 import '../../core/design/progress.dart';
 import '../../core/design/typography.dart';
 import '../../core/state/app_scope.dart';
-import '../../core/theme/brand_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/stat_tile.dart';
 import '../../data/models/league.dart';
@@ -40,7 +38,6 @@ class CompanyDashboardScreen extends StatelessWidget {
     final app = AppScope.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final brand = context.brand;
     final icons = AppIcons.of(context);
     final league = app.leagueById(leagueId);
     final insights = app.leagueInsights(league);
@@ -63,23 +60,17 @@ class CompanyDashboardScreen extends StatelessWidget {
           children: [
             Expanded(
               child: StatTile(
-                icon: icons.walk,
                 value: _compact(insights.teamStepsThisWeek),
                 label: 'Team steps',
-                color: scheme.primary,
-                containerColor: scheme.primaryContainer,
-                onContainerColor: scheme.onPrimaryContainer,
+                detail: 'this week',
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: StatTile(
-                icon: icons.chart,
                 value: formatNumber(insights.avgDailyStepsPerMember),
-                label: 'Avg steps / person / day',
-                color: scheme.tertiary,
-                containerColor: scheme.tertiaryContainer,
-                onContainerColor: scheme.onTertiaryContainer,
+                label: 'Daily average',
+                detail: 'steps per member',
               ),
             ),
           ],
@@ -89,29 +80,23 @@ class CompanyDashboardScreen extends StatelessWidget {
           children: [
             Expanded(
               child: StatTile(
-                icon: icons.trendUp,
                 value: insights.mostImproved == null
                     ? '—'
                     : '+${_compact(insights.mostImprovedGain)}',
-                label: insights.mostImproved == null
-                    ? 'Most improved'
-                    : 'Most improved: ${insights.mostImproved!.name}',
-                color: brand.streak,
-                containerColor: brand.rewardContainer,
-                onContainerColor: brand.onRewardContainer,
+                label: 'Most improved',
+                detail: insights.mostImproved == null
+                    ? 'no change vs last week'
+                    : '${insights.mostImproved!.name} vs last week',
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: StatTile(
-                icon: icons.people,
                 value: seats == null
                     ? '${insights.memberCount}'
-                    : '${insights.memberCount}/$seats',
+                    : '${insights.memberCount} / $seats',
                 label: seats == null ? 'Members' : 'Seats used',
-                color: scheme.secondary,
-                containerColor: scheme.secondaryContainer,
-                onContainerColor: scheme.onSecondaryContainer,
+                detail: seats == null ? 'unlimited plan' : 'on this plan',
               ),
             ),
           ],
@@ -169,8 +154,7 @@ class _ParticipationHero extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final icons = AppIcons.of(context);
-    final ios = context.isCupertino;
-    final fg = ios ? scheme.onSurface : scheme.onPrimaryContainer;
+    final fg = scheme.onSurface;
     final change = insights.weekOverWeekChange;
     final up = (change ?? 0) >= 0;
     final percent = (insights.participationRate * 100).round();
@@ -184,7 +168,10 @@ class _ParticipationHero extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Participation', style: theme.textTheme.titleSmallEmphasized.copyWith(color: fg)),
+            Text(
+              'Participation',
+              style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+            ),
             const SizedBox(height: 4),
             Row(
               crossAxisAlignment: CrossAxisAlignment.end,
@@ -201,11 +188,11 @@ class _ParticipationHero extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
+                    padding: const EdgeInsets.only(bottom: 12),
                     child: Text(
                       '${insights.activeMembers} of ${insights.memberCount} '
                       'members walked this week',
-                      style: theme.textTheme.bodyMedium?.copyWith(color: fg),
+                      style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
                     ),
                   ),
                 ),
@@ -214,31 +201,24 @@ class _ParticipationHero extends StatelessWidget {
             const SizedBox(height: 12),
             AppProgressBar(value: insights.participationRate),
             if (change != null) ...[
-              const SizedBox(height: 14),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: ShapeDecoration(
-                  shape: const StadiumBorder(),
-                  color: up ? scheme.secondaryContainer : scheme.errorContainer,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      up ? icons.trendUp : icons.trendDown,
-                      size: 16,
-                      color: up ? scheme.onSecondaryContainer : scheme.onErrorContainer,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Icon(
+                    up ? icons.trendUp : icons.trendDown,
+                    size: 16,
+                    color: up ? scheme.primary : scheme.error,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
                       '${up ? '+' : ''}${(change * 100).round()}% team steps vs last week',
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: up ? scheme.onSecondaryContainer : scheme.onErrorContainer,
+                      style: theme.textTheme.bodySmall?.tabular.copyWith(
+                        color: up ? scheme.primary : scheme.error,
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ],
           ],
@@ -288,33 +268,37 @@ class _TrendChart extends StatelessWidget {
                       Text(
                         weeks[i] >= 1000 ? '${(weeks[i] / 1000).round()}K' : '${weeks[i]}',
                         style: theme.textTheme.labelSmall?.tabular.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: scheme.onSurfaceVariant,
+                          color: i == weeks.length - 1 ? scheme.onSurface : scheme.onSurfaceVariant,
                         ),
                       ),
                       const SizedBox(height: 4),
                       SpringBuilder(
-                        value: weeks[i] / peak * _maxHeight,
-                        initialValue: 4,
+                        value: 1,
+                        initialValue: 0,
                         spring: (m) => m.defaultSpatial,
-                        builder: (context, h, _) => Container(
+                        builder: (context, t, child) => Transform.scale(
+                          scaleY: t.clamp(0.0, 1.0),
+                          alignment: Alignment.bottomCenter,
+                          child: child,
+                        ),
+                        child: Container(
                           width: 28,
-                          height: h < 4 ? 4 : h,
-                          decoration: ShapeDecoration(
-                            color: i == weeks.length - 1 ? scheme.primary : scheme.primaryContainer,
-                            shape: context.isCupertino
-                                ? RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(8))
-                                : const StadiumBorder(),
+                          height: (weeks[i] / peak * _maxHeight).clamp(4.0, _maxHeight),
+                          decoration: BoxDecoration(
+                            color: i == weeks.length - 1
+                                ? scheme.primary
+                                : scheme.onSurface.withValues(alpha: 0.16),
+                            borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
                           ),
                         ),
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 8),
                       Text(
                         _label(i),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.labelSmall?.copyWith(
-                          fontWeight: i == weeks.length - 1 ? FontWeight.w800 : FontWeight.w500,
+                          fontWeight: i == weeks.length - 1 ? FontWeight.w500 : FontWeight.w400,
                           color: i == weeks.length - 1 ? scheme.primary : scheme.onSurfaceVariant,
                         ),
                       ),
@@ -342,7 +326,7 @@ class _EngagementCard extends StatelessWidget {
     final scheme = theme.colorScheme;
     final segments = [
       ('Regular', '${LeagueInsights.regularDays}+ days', insights.regularMembers, scheme.primary),
-      ('Occasional', '1–${LeagueInsights.regularDays - 1} days', insights.occasionalMembers, scheme.tertiary),
+      ('Occasional', '1–${LeagueInsights.regularDays - 1} days', insights.occasionalMembers, scheme.primary.withValues(alpha: 0.4)),
       ('Inactive', '0 days', insights.inactiveMembers, scheme.outlineVariant),
     ];
 
@@ -351,9 +335,9 @@ class _EngagementCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(4),
             child: SizedBox(
-              height: 14,
+              height: 12,
               child: Row(
                 children: [
                   for (final (_, _, count, color) in segments)
@@ -364,25 +348,25 @@ class _EngagementCard extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           for (final (label, detail, count, color) in segments)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 5),
+              padding: const EdgeInsets.symmetric(vertical: 4),
               child: Row(
                 children: [
                   Container(
-                    width: 12,
-                    height: 12,
+                    width: 8,
+                    height: 8,
                     decoration: ShapeDecoration(color: color, shape: const CircleBorder()),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Text.rich(
                       TextSpan(
                         children: [
                           TextSpan(
                             text: label,
-                            style: const TextStyle(fontWeight: FontWeight.w600),
+                            style: const TextStyle(fontWeight: FontWeight.w500),
                           ),
                           TextSpan(
                             text: '  walked $detail',
@@ -439,7 +423,7 @@ class _SuggestionCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(icons.idea, color: scheme.tertiary),
+              Icon(icons.idea, size: 20, color: scheme.onSurfaceVariant),
               const SizedBox(width: 12),
               Expanded(child: Text(text, style: theme.textTheme.bodyMedium)),
             ],

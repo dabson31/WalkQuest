@@ -6,7 +6,6 @@ import '../../core/design/adaptive_widgets.dart';
 import '../../core/design/app_icons.dart';
 import '../../core/design/typography.dart';
 import '../../core/state/app_scope.dart';
-import '../../core/theme/brand_colors.dart';
 import '../../core/utils/dates.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/leaderboard_list.dart';
@@ -25,7 +24,6 @@ class TournamentDetailScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final icons = AppIcons.of(context);
-    final brand = context.brand;
     final t = app.tournamentById(tournamentId);
     final target = t.targetSteps;
 
@@ -37,12 +35,12 @@ class TournamentDetailScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SponsorChip(sponsor: t.sponsor),
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
               Text(t.description, style: theme.textTheme.bodyLarge),
               const SizedBox(height: 16),
               Wrap(
                 spacing: 16,
-                runSpacing: 10,
+                runSpacing: 8,
                 children: [
                   _Fact(
                     icon: icons.calendar,
@@ -66,10 +64,10 @@ class TournamentDetailScreen extends StatelessWidget {
               for (var i = 0; i < t.prizes.length; i++) ...[
                 if (i > 0) const Divider(height: 1, indent: 64),
                 ListTile(
-                  leading: Icon(icons.gift, color: brand.reward),
+                  leading: Icon(icons.gift, color: scheme.onSurfaceVariant),
                   title: Text(
                     t.prizes[i].description,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
+                    style: const TextStyle(fontWeight: FontWeight.w500),
                   ),
                   subtitle: Text(t.prizes[i].place),
                 ),
@@ -83,7 +81,7 @@ class TournamentDetailScreen extends StatelessWidget {
             onPressed: () {
               HapticFeedback.lightImpact();
               app.joinTournament(t);
-              showToast(context, 'You joined ${t.title}. Good luck!');
+              showToast(context, 'You joined ${t.title}');
             },
             icon: Icon(icons.add),
             label: const Text('Join for free'),
@@ -91,7 +89,6 @@ class TournamentDetailScreen extends StatelessWidget {
         else if (target != null) ...[
           const SectionHeader('Your progress'),
           AppCard(
-            tone: CardTone.hero,
             child: StepProgressBar(current: app.tournamentSteps(t), target: target),
           ),
         ],
@@ -101,7 +98,7 @@ class TournamentDetailScreen extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Text(
-              'Join to appear on the leaderboard.',
+              'Join to appear on the leaderboard',
               style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
             ),
           ),
@@ -123,7 +120,7 @@ class _Fact extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Icon(icon, size: 16, color: color),
-        const SizedBox(width: 6),
+        const SizedBox(width: 8),
         Text(text, style: Theme.of(context).textTheme.bodyMedium?.tabular.copyWith(color: color)),
       ],
     );

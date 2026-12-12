@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/design/adaptive_page.dart';
 import '../../core/design/adaptive_widgets.dart';
 import '../../core/design/app_icons.dart';
-import '../../core/design/platform.dart';
+import '../../core/design/shapes.dart';
 import '../../core/design/typography.dart';
 import '../../core/state/app_scope.dart';
 import '../../core/utils/formatters.dart';
@@ -24,7 +24,7 @@ class LeaguesScreen extends StatelessWidget {
     );
     if (code == null || !context.mounted) return;
     final error = app.joinLeague(code);
-    showToast(context, error ?? 'You joined the league!');
+    showToast(context, error ?? 'You joined the league');
   }
 
   @override
@@ -33,9 +33,7 @@ class LeaguesScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final icons = AppIcons.of(context);
-    final ios = context.isCupertino;
     final leagues = app.leagues;
-    final onHero = ios ? scheme.onSurface : scheme.onPrimaryContainer;
 
     return AppPage(
       title: 'Leagues',
@@ -48,15 +46,15 @@ class LeaguesScreen extends StatelessWidget {
             children: [
               Text(
                 'Walk together at work',
-                style: theme.textTheme.headlineSmallEmphasized.copyWith(color: onHero),
+                style: theme.textTheme.headlineSmallEmphasized,
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Text(
                 'Companies pick a plan and host private step challenges for '
                 'their employees. Got an invite code? Join below.',
-                style: theme.textTheme.bodyMedium?.copyWith(color: onHero),
+                style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 20),
               Wrap(
                 spacing: 12,
                 runSpacing: 12,
@@ -80,7 +78,7 @@ class LeaguesScreen extends StatelessWidget {
         ),
         const SectionHeader('My leagues'),
         if (leagues.isEmpty)
-          const AppCard(child: Text('You are not in any league yet.')),
+          const AppCard(child: Text('You are not in any league yet')),
         for (final league in leagues) ...[
           _LeagueTile(league: league),
           const SizedBox(height: 12),
@@ -100,10 +98,7 @@ class _LeagueTile extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final icons = AppIcons.of(context);
-    final ios = context.isCupertino;
-
     return AppCard(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute(builder: (_) => LeagueDetailScreen(leagueId: league.id)),
       ),
@@ -114,25 +109,22 @@ class _LeagueTile extends StatelessWidget {
             height: 48,
             alignment: Alignment.center,
             decoration: ShapeDecoration(
-              color: scheme.secondaryContainer,
-              // rounded square avatar contrasts with the round rank badges
-              shape: ios
-                  ? RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(12))
-                  : RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              color: scheme.surfaceContainerHighest,
+              shape: AppShapes.iconTile(context),
             ),
             child: Text(
               initials(league.organization),
               style: theme.textTheme.titleSmallEmphasized
-                  .copyWith(color: scheme.onSecondaryContainer),
+                  .copyWith(color: scheme.onSurfaceVariant),
             ),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(league.name, style: theme.textTheme.titleMediumEmphasized),
-                const SizedBox(height: 2),
+                const SizedBox(height: 4),
                 Text(
                   '${league.organization} · ${league.tier.label} · '
                   '${league.memberCount} members',
@@ -143,19 +135,11 @@ class _LeagueTile extends StatelessWidget {
             ),
           ),
           if (league.isAdmin)
-            Container(
-              margin: const EdgeInsets.only(right: 6),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: ShapeDecoration(
-                color: scheme.tertiaryContainer,
-                shape: const StadiumBorder(),
-              ),
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
               child: Text(
                 'Admin',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: scheme.onTertiaryContainer,
-                ),
+                style: theme.textTheme.labelMedium?.copyWith(color: scheme.primary),
               ),
             ),
           Icon(icons.chevron, color: scheme.onSurfaceVariant),

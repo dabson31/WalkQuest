@@ -178,14 +178,14 @@ class _HomeShellState extends State<HomeShell> {
                 child: SizedBox(
                   width: 240,
                   child: ListView(
-                    padding: const EdgeInsets.all(10),
+                    padding: const EdgeInsets.all(8),
                     children: [
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(10, 8, 10, 16),
+                        padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
                         child: Text(
                           'WalkQuest',
                           style: theme.textTheme.titleLarge
-                              ?.copyWith(fontWeight: FontWeight.w800),
+                              ?.copyWith(fontWeight: FontWeight.w600),
                         ),
                       ),
                       for (var i = 0; i < items.length; i++)
@@ -196,7 +196,7 @@ class _HomeShellState extends State<HomeShell> {
                                 ? scheme.primary.withValues(alpha: 0.14)
                                 : Colors.transparent,
                             shape: RoundedSuperellipseBorder(
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(12),
                             ),
                             clipBehavior: Clip.antiAlias,
                             child: ListTile(
@@ -206,7 +206,7 @@ class _HomeShellState extends State<HomeShell> {
                               ),
                               title: Text(
                                 items[i].label,
-                                style: const TextStyle(fontWeight: FontWeight.w600),
+                                style: const TextStyle(fontWeight: FontWeight.w500),
                               ),
                               onTap: () => _select(i),
                             ),

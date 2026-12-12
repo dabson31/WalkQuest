@@ -64,7 +64,7 @@ class SeedData {
       endDate: monthEnd,
       prizes: const [
         Prize(place: '1st', description: 'adidas Ultraboost running shoes'),
-        Prize(place: '2nd – 3rd', description: '\$50 adidas gift card'),
+        Prize(place: '2nd – 3rd', description: 'BD 20 adidas gift card'),
         Prize(place: 'Top 10', description: '1,000 bonus points'),
       ],
       competitors: [

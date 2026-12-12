@@ -132,7 +132,7 @@ class _TabButton extends StatelessWidget {
                             maxLines: 1,
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: color,
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ),

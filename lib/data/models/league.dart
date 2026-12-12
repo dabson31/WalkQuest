@@ -1,6 +1,6 @@
 
-/// the plans a company can buy to host a private league, prices are just
-/// illustrative for the MVP
+/// the plans a company can buy to host a private league, priced in
+/// Bahraini dinars, prices are still to be validated with real companies
 enum LeagueTier { starter, business, enterprise }
 
 extension LeagueTierInfo on LeagueTier {
@@ -11,8 +11,8 @@ extension LeagueTierInfo on LeagueTier {
       };
 
   String get price => switch (this) {
-        LeagueTier.starter => '\$49 / month',
-        LeagueTier.business => '\$199 / month',
+        LeagueTier.starter => 'BD 18 / month',
+        LeagueTier.business => 'BD 75 / month',
         LeagueTier.enterprise => 'Custom pricing',
       };
 

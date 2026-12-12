@@ -4,8 +4,8 @@ import '../design/progress.dart';
 import '../design/typography.dart';
 import '../utils/formatters.dart';
 
-/// progress toward a step target with "x / y steps" underneath, wavy on
-/// Android and smooth on iOS, springs to the new value
+/// progress toward a step target with "x / y steps" underneath, springs
+/// to the new value
 class StepProgressBar extends StatelessWidget {
   const StepProgressBar({super.key, required this.current, required this.target});
 
@@ -26,7 +26,7 @@ class StepProgressBar extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AppProgressBar(value: progress),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Row(
             children: [
               Expanded(
@@ -39,8 +39,8 @@ class StepProgressBar extends StatelessWidget {
               ),
               Text(
                 done ? 'Completed' : '${(progress * 100).round()}%',
-                style: small.copyWith(
-                  fontWeight: FontWeight.w700,
+                style: small.tabular.copyWith(
+                  fontWeight: FontWeight.w500,
                   color: done ? theme.colorScheme.primary : theme.colorScheme.onSurface,
                 ),
               ),

@@ -5,7 +5,6 @@ import '../../core/design/adaptive_page.dart';
 import '../../core/design/adaptive_widgets.dart';
 import '../../core/design/app_icons.dart';
 import '../../core/design/motion.dart';
-import '../../core/design/platform.dart';
 import '../../core/design/shapes.dart';
 import '../../core/design/typography.dart';
 import '../../core/state/app_scope.dart';
@@ -53,10 +52,10 @@ class RewardsScreen extends StatelessWidget {
         AppCard(
           tone: CardTone.hero,
           color: brand.rewardContainer,
-          padding: const EdgeInsets.all(22),
+          padding: const EdgeInsets.all(24),
           child: Row(
             children: [
-              Icon(icons.points, color: brand.reward, size: 44),
+              Icon(icons.points, color: brand.reward, size: 40),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
@@ -110,7 +109,7 @@ class RewardsScreen extends StatelessWidget {
                     leading: Icon(icons.ticket),
                     title: Text(
                       redemptions[i].reward.title,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
+                      style: const TextStyle(fontWeight: FontWeight.w500),
                     ),
                     subtitle: Text(
                       '${redemptions[i].reward.partner} · '
@@ -118,7 +117,7 @@ class RewardsScreen extends StatelessWidget {
                     ),
                     trailing: SelectableText(
                       redemptions[i].code,
-                      style: theme.textTheme.labelLargeEmphasized.tabular,
+                      style: theme.textTheme.labelLarge?.mono,
                     ),
                   ),
                 ],
@@ -146,15 +145,13 @@ class _RewardTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final brand = context.brand;
     final icons = AppIcons.of(context);
-    final ios = context.isCupertino;
 
-    final (IconData icon, Color tile, Color onTile) = switch (reward.category) {
-      RewardCategory.voucher => (icons.voucher, scheme.primaryContainer, scheme.onPrimaryContainer),
-      RewardCategory.gear => (icons.gear, scheme.secondaryContainer, scheme.onSecondaryContainer),
-      RewardCategory.experience => (icons.experience, scheme.tertiaryContainer, scheme.onTertiaryContainer),
-      RewardCategory.charity => (icons.charity, scheme.primaryContainer, scheme.onPrimaryContainer),
+    final icon = switch (reward.category) {
+      RewardCategory.voucher => icons.voucher,
+      RewardCategory.gear => icons.gear,
+      RewardCategory.experience => icons.experience,
+      RewardCategory.charity => icons.charity,
     };
 
     return AppCard(
@@ -163,39 +160,32 @@ class _RewardTile extends StatelessWidget {
           DecoratedBox(
             decoration: ShapeDecoration(
               shape: AppShapes.iconTile(context),
-              color: ios ? scheme.primary : tile,
+              color: scheme.surfaceContainerHighest,
             ),
             child: Padding(
               padding: const EdgeInsets.all(12),
-              child: Icon(icon, color: ios ? scheme.onPrimary : onTile),
+              child: Icon(icon, size: 20, color: scheme.onSurfaceVariant),
             ),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(reward.title, style: theme.textTheme.titleSmallEmphasized),
-                Text(
-                  reward.partner,
-                  style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-                ),
                 const SizedBox(height: 4),
                 Text(
-                  '${formatNumber(reward.cost)} pts',
-                  style: theme.textTheme.labelLargeEmphasized.tabular
-                      .copyWith(color: brand.onRewardContainer),
+                  '${reward.partner} · ${formatNumber(reward.cost)} pts',
+                  style: theme.textTheme.bodySmall?.tabular.copyWith(color: scheme.onSurfaceVariant),
                 ),
               ],
             ),
           ),
           const SizedBox(width: 8),
-          affordable
-              ? FilledButton(onPressed: onRedeem, child: const Text('Redeem'))
-              : OutlinedButton(
-                  onPressed: null,
-                  child: Text('${formatNumber(reward.cost)} pts'),
-                ),
+          OutlinedButton(
+            onPressed: affordable ? onRedeem : null,
+            child: const Text('Redeem'),
+          ),
         ],
       ),
     );
@@ -212,48 +202,24 @@ class _RedeemedSheet extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final icons = AppIcons.of(context);
-    final ios = context.isCupertino;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(
-          child: SpringBuilder(
-            value: 1,
-            initialValue: 0.4,
-            spring: (m) => m.defaultSpatial,
-            builder: (context, s, child) => Transform.scale(scale: s, child: child),
-            child: Container(
-              width: 72,
-              height: 72,
-              decoration: ShapeDecoration(
-                color: scheme.tertiaryContainer,
-                shape: ios ? const CircleBorder() : AppShapes.softBurst,
-              ),
-              child: Icon(icons.success, size: 36, color: scheme.onTertiaryContainer),
-            ),
-          ),
-        ),
-        const SizedBox(height: 16),
         Text(
           'Reward unlocked',
           textAlign: TextAlign.center,
           style: theme.textTheme.headlineSmallEmphasized,
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 4),
         Text(
-          'Show this code at ${redemption.reward.partner}:',
+          'Show this code at ${redemption.reward.partner}',
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
         ),
-        const SizedBox(height: 16),
-        Center(
-          child: SelectableText(
-            redemption.code,
-            style: theme.textTheme.headlineMediumEmphasized.copyWith(letterSpacing: 2),
-          ),
-        ),
+        const SizedBox(height: 20),
+        _Voucher(redemption: redemption),
         const SizedBox(height: 20),
         Row(
           children: [
@@ -279,4 +245,83 @@ class _RedeemedSheet extends StatelessWidget {
       ],
     );
   }
+}
+
+/// the redeemed reward drawn like a paper voucher, the one rich object on
+/// the sheet: gold stock, a perforated tear line and the code set in mono
+class _Voucher extends StatelessWidget {
+  const _Voucher({required this.redemption});
+
+  final Redemption redemption;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final brand = context.brand;
+    final icons = AppIcons.of(context);
+    final ink = brand.onRewardContainer;
+
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: brand.rewardContainer,
+        shape: AppShapes.card(context),
+      ),
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+            child: Row(
+              children: [
+                Icon(icons.points, size: 18, color: brand.reward),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    redemption.reward.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleSmallEmphasized.copyWith(color: ink),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  redemption.reward.partner,
+                  style: theme.textTheme.bodySmall?.copyWith(color: ink),
+                ),
+              ],
+            ),
+          ),
+          CustomPaint(
+            size: const Size.fromHeight(2),
+            painter: _PerforationPainter(color: ink.withValues(alpha: 0.35)),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+            child: Center(
+              child: SelectableText(
+                redemption.code,
+                style: theme.textTheme.headlineMediumEmphasized.mono.copyWith(color: ink),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PerforationPainter extends CustomPainter {
+  const _PerforationPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color;
+    for (var x = 12.0; x < size.width - 8; x += 8) {
+      canvas.drawCircle(Offset(x, size.height / 2), 1, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PerforationPainter old) => old.color != color;
 }

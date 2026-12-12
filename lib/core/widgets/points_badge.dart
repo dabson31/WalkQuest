@@ -6,62 +6,36 @@ import '../design/typography.dart';
 import '../theme/brand_colors.dart';
 import '../utils/formatters.dart';
 
-/// gold pill with the points balance, gives a small spring pop when the
-/// balance changes
-class PointsBadge extends StatefulWidget {
+/// the points balance in the top bar, a small gold mark and the number, no
+/// pill around it so the bar stays quiet. the number tweens when it changes
+class PointsBadge extends StatelessWidget {
   const PointsBadge({super.key, required this.points});
 
   final int points;
 
   @override
-  State<PointsBadge> createState() => _PointsBadgeState();
-}
-
-class _PointsBadgeState extends State<PointsBadge> {
-  double _scale = 1;
-
-  @override
-  void didUpdateWidget(PointsBadge oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.points != widget.points) {
-      setState(() => _scale = 1.08);
-      Future<void>.delayed(const Duration(milliseconds: 140), () {
-        if (mounted) setState(() => _scale = 1);
-      });
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final brand = context.brand;
+    final theme = Theme.of(context);
     return Semantics(
-      label: '${formatNumber(widget.points)} points',
+      label: '${formatNumber(points)} points',
       excludeSemantics: true,
-      child: SpringBuilder(
-        value: _scale,
-        spring: (m) => m.fastSpatial,
-        builder: (context, scale, child) =>
-            Transform.scale(scale: scale, child: child),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 36),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          decoration: ShapeDecoration(
-            shape: const StadiumBorder(),
-            color: brand.rewardContainer,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(AppIcons.of(context).points, size: 18, color: brand.reward),
-              const SizedBox(width: 4),
-              Text(
-                formatNumber(widget.points),
-                style: Theme.of(context).textTheme.labelLargeEmphasized.tabular.copyWith(
-                      color: brand.onRewardContainer,
-                    ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(AppIcons.of(context).points, size: 16, color: context.brand.reward),
+            const SizedBox(width: 4),
+            SpringBuilder(
+              value: points.toDouble(),
+              spring: (m) => m.defaultEffects,
+              builder: (context, v, _) => Text(
+                formatNumber(v.round()),
+                style: theme.textTheme.labelLargeEmphasized.tabular
+                    .copyWith(color: theme.colorScheme.onSurface),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

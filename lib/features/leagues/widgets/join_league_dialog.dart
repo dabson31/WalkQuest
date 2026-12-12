@@ -30,7 +30,7 @@ class _JoinLeagueSheetState extends State<JoinLeagueSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text('Join a league', style: theme.textTheme.headlineSmallEmphasized),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         Text(
           'Enter the invite code your company shared with you.',
           style: theme.textTheme.bodyMedium

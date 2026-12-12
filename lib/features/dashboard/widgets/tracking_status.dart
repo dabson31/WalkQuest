@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 import '../../../core/design/app_icons.dart';
 import '../../../services/step_tracking/step_source.dart';
 
-/// shows whether the phone's step sensor is working, with a fix it button
-/// when permission is missing or the sensor can't be reached
+/// shows whether the phone's step sensor is working. when it is, it's one
+/// quiet line with a small live dot, problems get the error container and
+/// a fix it button when permission is missing or the sensor can't be reached
 class TrackingStatusBanner extends StatelessWidget {
   const TrackingStatusBanner({
     super.key,
@@ -20,34 +21,47 @@ class TrackingStatusBanner extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final icons = AppIcons.of(context);
+    final small = theme.textTheme.bodySmall;
 
-    final (IconData icon, Color fg, Color bg, String text, String? action) =
-        switch (status) {
-      StepTrackingStatus.tracking => (
-          icons.sensor,
-          scheme.onSecondaryContainer,
-          scheme.secondaryContainer,
-          "Live: counting with your phone's step sensor",
-          null,
+    if (status == StepTrackingStatus.tracking ||
+        status == StepTrackingStatus.idle ||
+        status == StepTrackingStatus.starting) {
+      final live = status == StepTrackingStatus.tracking;
+      return Semantics(
+        liveRegion: true,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 8,
+              height: 8,
+              decoration: ShapeDecoration(
+                shape: const CircleBorder(),
+                color: live ? scheme.primary : scheme.outline,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                live
+                    ? "Live · counting with your phone's step sensor"
+                    : 'Connecting to the step sensor, start walking',
+                style: small?.copyWith(color: scheme.onSurfaceVariant),
+              ),
+            ),
+          ],
         ),
-      StepTrackingStatus.idle || StepTrackingStatus.starting => (
-          icons.waiting,
-          scheme.onSurfaceVariant,
-          scheme.surfaceContainerHighest,
-          'Connecting to step sensor… start walking',
-          null,
-        ),
+      );
+    }
+
+    final (IconData icon, String text, String action) = switch (status) {
       StepTrackingStatus.permissionDenied => (
           icons.lock,
-          scheme.onErrorContainer,
-          scheme.errorContainer,
-          'Allow physical activity access so WalkQuest can count your steps.',
+          'Allow physical activity access so WalkQuest can count your steps',
           'Allow',
         ),
-      StepTrackingStatus.unavailable => (
+      _ => (
           icons.sensorOff,
-          scheme.onErrorContainer,
-          scheme.errorContainer,
           'Step sensor not available. Check Motion & Fitness permission, '
               'or this device may not have one.',
           'Retry',
@@ -58,25 +72,24 @@ class TrackingStatusBanner extends StatelessWidget {
       liveRegion: true,
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.fromLTRB(14, 8, 8, 8),
+        padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
         constraints: const BoxConstraints(minHeight: 48),
         decoration: ShapeDecoration(
-          color: bg,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          color: scheme.errorContainer,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
         child: Row(
           children: [
-            Icon(icon, size: 20, color: fg),
-            const SizedBox(width: 10),
+            Icon(icon, size: 18, color: scheme.onErrorContainer),
+            const SizedBox(width: 8),
             Expanded(
-              child: Text(text, style: theme.textTheme.bodySmall?.copyWith(color: fg)),
+              child: Text(text, style: small?.copyWith(color: scheme.onErrorContainer)),
             ),
-            if (action != null)
-              TextButton(
-                onPressed: onRetry,
-                style: TextButton.styleFrom(foregroundColor: fg),
-                child: Text(action),
-              ),
+            TextButton(
+              onPressed: onRetry,
+              style: TextButton.styleFrom(foregroundColor: scheme.onErrorContainer),
+              child: Text(action),
+            ),
           ],
         ),
       ),

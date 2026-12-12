@@ -6,7 +6,6 @@ import '../../core/design/adaptive_widgets.dart';
 import '../../core/design/app_icons.dart';
 import '../../core/design/typography.dart';
 import '../../core/state/app_scope.dart';
-import '../../core/theme/brand_colors.dart';
 import '../../core/utils/dates.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/points_badge.dart';
@@ -27,13 +26,12 @@ class DashboardScreen extends StatelessWidget {
     final app = AppScope.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final brand = context.brand;
     final icons = AppIcons.of(context);
     final steps = app.todaySteps;
     final monthly = app.monthlyTournament;
 
     return AppPage(
-      title: 'Hi, ${app.user.name}',
+      title: 'Today',
       subtitle: formatLongDate(app.today),
       actions: [
         PointsBadge(points: app.user.pointsBalance),
@@ -45,12 +43,12 @@ class DashboardScreen extends StatelessWidget {
           ),
           icon: CircleAvatar(
             radius: 16,
-            backgroundColor: scheme.tertiaryContainer,
+            backgroundColor: scheme.surfaceContainerHighest,
             child: Text(
               initials(app.user.name),
               style: theme.textTheme.labelMedium?.copyWith(
-                color: scheme.onTertiaryContainer,
-                fontWeight: FontWeight.w700,
+                color: scheme.onSurface,
+                fontWeight: FontWeight.w500,
               ),
             ),
           ),
@@ -106,7 +104,7 @@ class DashboardScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Demo mode: steps are simulated.',
+                  'Demo mode · steps are simulated',
                   style: theme.textTheme.bodySmall
                       ?.copyWith(color: scheme.onSurfaceVariant),
                 ),
@@ -130,23 +128,17 @@ class DashboardScreen extends StatelessWidget {
           children: [
             Expanded(
               child: StatTile(
-                icon: icons.streak,
-                value: '${app.currentStreak}',
-                label: 'Day streak',
-                color: brand.streak,
-                containerColor: scheme.tertiaryContainer,
-                onContainerColor: scheme.onTertiaryContainer,
+                value: app.currentStreak == 1 ? '1 day' : '${app.currentStreak} days',
+                label: 'Streak',
+                detail: 'goal met in a row',
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: StatTile(
-                icon: icons.points,
                 value: formatNumber(app.user.pointsBalance),
                 label: 'Points to spend',
-                color: brand.reward,
-                containerColor: brand.rewardContainer,
-                onContainerColor: brand.onRewardContainer,
+                detail: 'in Rewards',
               ),
             ),
           ],
@@ -157,7 +149,6 @@ class DashboardScreen extends StatelessWidget {
           const SectionHeader('This month'),
           AppCard(
             tone: CardTone.outlined,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (_) => TournamentDetailScreen(tournamentId: monthly.id),
@@ -165,22 +156,21 @@ class DashboardScreen extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Container(
-                  width: 52,
-                  height: 52,
-                  alignment: Alignment.center,
-                  decoration: ShapeDecoration(
-                    color: scheme.secondaryContainer,
-                    shape: const CircleBorder(),
-                  ),
-                  child: Text(
-                    monthly.joined ? '#${app.tournamentRank(monthly)}' : '—',
-                    style: theme.textTheme.titleMediumEmphasized.tabular.copyWith(
-                      color: scheme.onSecondaryContainer,
+                SizedBox(
+                  width: 48,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      monthly.joined ? '#${app.tournamentRank(monthly)}' : '—',
+                      maxLines: 1,
+                      style: theme.textTheme.titleLargeEmphasized.tabular.copyWith(
+                        color: monthly.joined ? scheme.primary : scheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
                 ),
-                const SizedBox(width: 14),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -223,7 +213,7 @@ class _MiniStat extends StatelessWidget {
           fit: BoxFit.scaleDown,
           child: Text(value, maxLines: 1, style: theme.textTheme.titleMediumEmphasized.tabular),
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: 4),
         Text(
           label,
           maxLines: 1,

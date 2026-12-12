@@ -6,16 +6,14 @@ import 'package:flutter/services.dart';
 import '../../../core/design/app_icons.dart';
 import '../../../core/design/motion.dart';
 import '../../../core/design/platform.dart';
-import '../../../core/design/shapes.dart';
 import '../../../core/design/typography.dart';
 import '../../../core/utils/formatters.dart';
 
-/// the Today screen's hero, today's steps vs the daily goal. the ring
-/// springs to every new value (interruptible), on Android it's the M3
-/// Expressive wavy indicator and when the goal is reached the center badge
-/// morphs from a circle into a 9 sided cookie shape, on iOS it's a smooth
-/// gradient ring and the check badge pops with a spring, and a medium
-/// haptic fires the moment the goal is hit
+/// the Today screen's hero and the one bright thing on it, today's steps vs
+/// the daily goal. one accent color on a neutral track, the ring springs to
+/// every new value (interruptible), wavy on Android like the M3 progress
+/// indicator and smooth on iOS. when the goal is reached the badge fills
+/// with the accent and a medium haptic fires, no pops or shape morphs
 class StepRing extends StatefulWidget {
   const StepRing({super.key, required this.steps, required this.goal});
 
@@ -61,30 +59,28 @@ class _StepRingState extends State<StepRing> {
                 painter: _RingPainter(
                   progress: v.clamp(0.0, 1.0),
                   wavy: !ios,
-                  track: ios ? scheme.surfaceContainerHighest : scheme.secondaryContainer,
-                  colors: ios
-                      ? [scheme.primary, Color.lerp(scheme.primary, scheme.tertiary, 0.6)!]
-                      : [scheme.primary, scheme.primary],
+                  track: scheme.surfaceContainerHighest,
+                  color: scheme.primary,
                 ),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(34),
+              padding: const EdgeInsets.all(32),
               child: FittedBox(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     _GoalBadge(reached: _reached),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 8),
                     Text(
                       formatNumber(widget.steps),
                       style: theme.textTheme.displaySmallEmphasized.tabular,
                     ),
                     Text(
-                      _reached ? 'Goal reached!' : 'of ${formatNumber(widget.goal)} steps',
+                      _reached ? 'Goal reached' : 'of ${formatNumber(widget.goal)} steps',
                       style: theme.textTheme.bodyMedium?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                        fontWeight: _reached ? FontWeight.w700 : null,
+                        color: _reached ? scheme.primary : scheme.onSurfaceVariant,
+                        fontWeight: _reached ? FontWeight.w500 : null,
                       ),
                     ),
                   ],
@@ -107,40 +103,26 @@ class _GoalBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final icons = AppIcons.of(context);
-    final ios = context.isCupertino;
 
     return SpringBuilder(
       value: reached ? 1 : 0,
-      spring: (m) => m.defaultSpatial,
-      builder: (context, t, _) => SpringBuilder(
-        value: reached ? 1 : 0,
-        spring: (m) => m.defaultEffects,
-        builder: (context, c, _) {
-          final colorT = c.clamp(0.0, 1.0);
-          final shapeT = t.clamp(0.0, 1.0);
-          // iOS: symbol-style pop (scale overshoot), Android: shape morph
-          final scale = ios ? 1 + 0.25 * math.sin(math.pi * shapeT) : 1.0;
-          final ShapeBorder shape = ios
-              ? const CircleBorder()
-              : ShapeBorder.lerp(const CircleBorder(), AppShapes.cookie9, shapeT)!;
-          return Transform.scale(
-            scale: scale,
-            child: Container(
-              width: 44,
-              height: 44,
-              decoration: ShapeDecoration(
-                shape: shape,
-                color: Color.lerp(scheme.surfaceContainerHighest, scheme.tertiaryContainer, colorT),
-              ),
-              child: Icon(
-                reached ? icons.goalReached : icons.walk,
-                size: 24,
-                color: Color.lerp(scheme.primary, scheme.onTertiaryContainer, colorT),
-              ),
-            ),
-          );
-        },
-      ),
+      spring: (m) => m.defaultEffects,
+      builder: (context, c, _) {
+        final t = c.clamp(0.0, 1.0);
+        return Container(
+          width: 40,
+          height: 40,
+          decoration: ShapeDecoration(
+            shape: const CircleBorder(),
+            color: Color.lerp(scheme.surfaceContainerHighest, scheme.primary, t),
+          ),
+          child: Icon(
+            reached ? icons.goalReached : icons.walk,
+            size: 20,
+            color: Color.lerp(scheme.onSurfaceVariant, scheme.onPrimary, t),
+          ),
+        );
+      },
     );
   }
 }
@@ -150,13 +132,13 @@ class _RingPainter extends CustomPainter {
     required this.progress,
     required this.wavy,
     required this.track,
-    required this.colors,
+    required this.color,
   });
 
   final double progress;
   final bool wavy;
   final Color track;
-  final List<Color> colors;
+  final Color color;
 
   static const double _stroke = 16;
   static const double _start = -math.pi / 2;
@@ -166,6 +148,7 @@ class _RingPainter extends CustomPainter {
     final center = size.center(Offset.zero);
     final radius = size.shortestSide / 2 - _stroke / 2 - 4;
     final rect = Rect.fromCircle(center: center, radius: radius);
+    final width = wavy ? 12.0 : _stroke;
 
     canvas.drawCircle(
       center,
@@ -173,26 +156,23 @@ class _RingPainter extends CustomPainter {
       Paint()
         ..color = track
         ..style = PaintingStyle.stroke
-        ..strokeWidth = wavy ? 10 : _stroke,
+        ..strokeWidth = width,
     );
     if (progress <= 0.001) return;
 
     final sweep = 2 * math.pi * progress;
     final paint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = wavy ? 10 : _stroke
+      ..strokeWidth = width
       ..strokeCap = StrokeCap.round
-      ..shader = SweepGradient(
-        colors: colors,
-        transform: const GradientRotation(_start),
-      ).createShader(rect);
+      ..color = color;
 
     if (!wavy || progress >= 1) {
       canvas.drawArc(rect, _start, sweep, false, paint);
       return;
     }
 
-    // m3 Expressive wavy arc: the radius ripples along the sweep
+    // m3 wavy arc: the radius ripples gently along the sweep
     const waves = 14.0;
     const amplitude = 3.0;
     final path = Path();
@@ -215,6 +195,5 @@ class _RingPainter extends CustomPainter {
       old.progress != progress ||
       old.wavy != wavy ||
       old.track != track ||
-      old.colors.first != colors.first ||
-      old.colors.last != colors.last;
+      old.color != color;
 }

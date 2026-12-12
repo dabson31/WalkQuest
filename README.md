@@ -60,16 +60,18 @@ these layers.
 ### How WalkQuest makes money
 
 1. **Company league plans (B2B).** Companies pay a monthly fee to host a private league
-   for employees. Tiers in the MVP (illustrative prices):
+   for employees. Tiers in the MVP (prices in Bahraini dinars, to be validated):
 
    | Tier | Price | Members | Active challenges | Extras |
    |---|---|---|---|---|
-   | Starter | $49 / month | 25 | 1 | Weekly leaderboard |
-   | Business | $199 / month | 250 | 5 | Custom company rewards |
+   | Starter | BD 18 / month | 25 | 1 | Weekly leaderboard |
+   | Business | BD 75 / month | 250 | 5 | Custom company rewards |
    | Enterprise | Custom | Unlimited | 20 | Brand-sponsored prizes, reporting |
 
-2. **Sponsored tournaments.** Athletic and lifestyle brands pay to host public
-   challenges and supply the prizes. They get brand exposure to an active audience.
+2. **Tournament sponsorship.** Athletic and lifestyle brands buy a sponsor slot on the
+   free monthly public tournament for BD 40 a month and supply the prizes. Several
+   brands can sponsor the same month; they get brand exposure to an active audience
+   and can add their own sponsored challenge.
 3. **Reward partners.** Partners list rewards in the catalog to bring customers into
    their stores (a voucher redeemed is a customer acquired).
 
@@ -174,20 +176,25 @@ theme you pick yourself always wins.
 |---|---|---|
 | **Navigation** | Navigation bar with pill indicator (secondary-colored labels); navigation rail ≥ 600dp, extended ≥ 840dp | Floating glass tab bar that **shrinks to icons when you scroll down**; inset glass sidebar on iPad widths |
 | **Top of page** | Large top app bar that collapses | Bold left-aligned large title; glass toolbar buttons; blur fades in as content scrolls under (scroll-edge effect) |
-| **Motion** | Spring physics everywhere (`AppMotion.expressive`): bouncy *spatial* springs for size/shape, critically-damped *effects* springs for color/opacity, speed matched to element size | Smoother, gel-like springs (`AppMotion.cupertino`) |
-| **Shapes** | Deliberate contrast: pill buttons that square off when pressed, rounded cards, and expressive badges (burst, cookie, pentagon) for the top-3 ranks | Continuous "squircle" corners (`RoundedSuperellipseBorder`) |
-| **Color** | Picked color theme, or wallpaper-based **dynamic color** on Android 12+ for the WalkQuest theme; primary / secondary / tertiary containers and the surface-container ladder for depth | Brand-faithful palette on grouped backgrounds (#F2F2F7 / black); tint reserved for the selected tab and status |
+| **Motion** | Critically damped springs everywhere (`AppMotion.expressive`), nothing bounces or loops; speed matched to element size | Slightly softer springs (`AppMotion.cupertino`) |
+| **Shapes** | Controls 12, cards 16, the one hero card 20; no pills on buttons, no decorative badge shapes | The same radii as continuous "squircle" corners (`RoundedSuperellipseBorder`) |
+| **Color** | Picked color theme, or wallpaper-based **dynamic color** on Android 12+ for the WalkQuest theme, used as one accent; surfaces stay neutral grey | One accent on grouped neutral backgrounds (#F2F2F7 / black) |
 | **Choices** | Connected **button group**, selected button morphs to a pill | Sliding segmented control |
 | **Sheets & dialogs** | M3 bottom sheet with drag handle; M3 dialog | Half-sheet inset from the edges on glass; Cupertino alert |
 | **Back** | Predictive back gesture | Swipe-back Cupertino transitions |
-| **Progress** | Wavy progress ring / bars | Smooth gradient ring / bars |
+| **Progress** | Wavy progress ring / bars | Smooth ring / bars |
 
-**Hero moments** (where several effects combine, everything else stays quiet):
-- **Today ring:** springs to each new step count; on reaching the goal the center
-  badge morphs from a circle into a 9-sided cookie (Android) or pops like an SF
-  Symbol (iOS), with a haptic.
-- **Monthly Walk Cup card:** rich tertiary color and an emphasized rank number.
-- **Reward unlocked sheet:** badge springs in, haptic confirms.
+**Moments** (the chrome stays quiet so these read instantly):
+- **Today ring:** the one bright thing on Today, one accent on a neutral track. It
+  springs to each new step count, and on reaching the goal the badge fills with the
+  accent and a haptic fires.
+- **Rewards:** the gold balance card, and the redeemed code drawn as a paper voucher
+  with a perforated tear line and the code in mono.
+- **Signature detail:** a dashed goal line on the 7-day chart, the one place the
+  daily goal is drawn.
+- Everything else uses one accent: your own row on a leaderboard, today's bar, the
+  current week, the primary action. Stat cards are plain numbers with a label and a
+  comparison, no icon tiles.
 
 **Glass rules (iOS):** glass is only used on the controls layer (tab bar, toolbar
 buttons, sidebar, sheets). Content cards stay opaque, and glass is never stacked on
@@ -208,9 +215,9 @@ glass. Nearby controls share one glass capsule (like `GlassEffectContainer`).
 SwiftUI / Compose components):
 - Real Liquid Glass refraction and lensing. `Glass` is a blur + translucent
   surface + specular highlight, which is close but not identical.
-- Compose's `MaterialShapes`, `Morph`, `ButtonGroup` and `MotionScheme`. They're
-  recreated with Flutter's `StarBorder` (shape lerp), springs and custom widgets.
-- SF Symbols 7 animations. The app uses Cupertino icons with spring "pops".
+- Compose's `ButtonGroup` and `MotionScheme`. They're recreated with springs and
+  custom widgets.
+- SF Symbols 7 animations. The app uses static Cupertino icons.
 - A *Reduce Transparency* flag (Flutter doesn't expose it). Increase Contrast
   triggers the opaque fallback instead.
 - Action sheets that spring out of the tapped button; sheets rise from the bottom.
@@ -382,7 +389,7 @@ lib/
 │   │   ├── adaptive_page.dart    # large-title page (M3 app bar / glass toolbar)
 │   │   ├── adaptive_widgets.dart # AppCard, SectionHeader, segmented, sheets, dialogs
 │   │   ├── progress.dart         # wavy (Android) / smooth (iOS) progress bar
-│   │   ├── shapes.dart           # corner radii + expressive badge shapes
+│   │   ├── shapes.dart           # corner radii (controls 12, cards 16, hero 20)
 │   │   ├── typography.dart       # emphasized type styles, tabular numbers
 │   │   └── app_icons.dart        # Material vs Cupertino icons
 │   ├── state/

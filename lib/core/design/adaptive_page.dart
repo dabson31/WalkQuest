@@ -93,7 +93,7 @@ class _AppPageState extends State<AppPage> {
               SliverAppBar.large(
                 title: Text(
                   widget.title,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+                  style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
                 actions: [...widget.actions, const SizedBox(width: 8)],
               ),

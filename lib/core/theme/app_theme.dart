@@ -30,7 +30,9 @@ class AppTheme {
       ios: ios,
       dynamicSeed: dynamicSeed,
     );
-    if (ios) scheme = _iosSurfaces(scheme, dark);
+    // surfaces stay neutral grey on both platforms, the palette only
+    // shows up in the accent, the charts and the moments
+    scheme = _iosSurfaces(scheme, dark);
 
     final base = ThemeData(
       useMaterial3: true,
@@ -39,15 +41,13 @@ class AppTheme {
     );
     final text = base.textTheme;
 
-    final buttonShape = WidgetStateProperty.resolveWith<OutlinedBorder>((states) {
-      // m3 Expressive: round buttons morph toward a square when pressed
-      if (!ios && states.contains(WidgetState.pressed)) {
-        return RoundedRectangleBorder(borderRadius: BorderRadius.circular(12));
-      }
-      return const StadiumBorder();
-    });
+    // every button shares the control radius, no pills, no shape morph
+    final OutlinedBorder controlShape = ios
+        ? RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(12))
+        : RoundedRectangleBorder(borderRadius: BorderRadius.circular(12));
+    final buttonShape = WidgetStatePropertyAll<OutlinedBorder>(controlShape);
     final buttonText = WidgetStatePropertyAll(
-      text.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+      text.labelLarge?.copyWith(fontWeight: FontWeight.w500),
     );
     const minButton = WidgetStatePropertyAll(Size(64, 48));
 
@@ -72,7 +72,7 @@ class AppTheme {
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return text.labelMedium?.copyWith(
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
             color: selected ? scheme.secondary : scheme.onSurfaceVariant,
           );
         }),
@@ -82,7 +82,7 @@ class AppTheme {
         indicatorColor: scheme.secondaryContainer,
         indicatorShape: const StadiumBorder(),
         selectedLabelTextStyle: text.labelMedium?.copyWith(
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
           color: scheme.secondary,
         ),
         unselectedLabelTextStyle:
@@ -124,9 +124,7 @@ class AppTheme {
             ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        shape: ios
-            ? const StadiumBorder()
-            : RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
       dividerTheme: DividerThemeData(
         color: scheme.outlineVariant.withValues(alpha: 0.6),

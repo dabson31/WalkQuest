@@ -8,7 +8,6 @@ import '../../core/design/platform.dart';
 import '../../core/design/typography.dart';
 import '../../core/state/app_scope.dart';
 import '../../core/state/app_settings.dart';
-import '../../core/theme/brand_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/stat_tile.dart';
 import 'widgets/palette_picker.dart';
@@ -27,7 +26,6 @@ class ProfileScreen extends StatelessWidget {
     final app = AppScope.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final brand = context.brand;
     final icons = AppIcons.of(context);
     final user = app.user;
     final week = app.lastDays(7);
@@ -38,16 +36,15 @@ class ProfileScreen extends StatelessWidget {
       title: 'Profile',
       children: [
         AppCard(
-          tone: CardTone.hero,
           child: Row(
             children: [
               CircleAvatar(
                 radius: 32,
-                backgroundColor: scheme.tertiaryContainer,
+                backgroundColor: scheme.surfaceContainerHighest,
                 child: Text(
                   initials(user.name),
                   style: theme.textTheme.titleLargeEmphasized
-                      .copyWith(color: scheme.onTertiaryContainer),
+                      .copyWith(color: scheme.onSurface),
                 ),
               ),
               const SizedBox(width: 16),
@@ -58,7 +55,7 @@ class ProfileScreen extends StatelessWidget {
                     Text(user.name, style: theme.textTheme.headlineSmallEmphasized),
                     Text(
                       '${formatNumber(user.lifetimePoints)} points earned all-time',
-                      style: theme.textTheme.bodyMedium,
+                      style: theme.textTheme.bodyMedium?.tabular.copyWith(color: scheme.onSurfaceVariant),
                     ),
                   ],
                 ),
@@ -90,23 +87,15 @@ class ProfileScreen extends StatelessWidget {
           children: [
             Expanded(
               child: StatTile(
-                icon: icons.walk,
                 value: formatNumber(app.weekSteps),
                 label: 'Total steps',
-                color: scheme.primary,
-                containerColor: scheme.primaryContainer,
-                onContainerColor: scheme.onPrimaryContainer,
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: StatTile(
-                icon: icons.chart,
                 value: formatNumber(bestDay),
                 label: 'Best day',
-                color: scheme.tertiary,
-                containerColor: scheme.tertiaryContainer,
-                onContainerColor: scheme.onTertiaryContainer,
               ),
             ),
           ],
@@ -117,17 +106,17 @@ class ProfileScreen extends StatelessWidget {
           child: Column(
             children: [
               ListTile(
-                leading: Icon(icons.walk, color: scheme.primary),
+                leading: Icon(icons.walk, color: scheme.onSurfaceVariant),
                 title: Text('1 point per ${engine.stepsPerPoint} steps'),
               ),
               const Divider(height: 1, indent: 64),
               ListTile(
-                leading: Icon(icons.flag, color: scheme.primary),
+                leading: Icon(icons.flag, color: scheme.onSurfaceVariant),
                 title: Text('+${engine.goalBonus} for hitting your daily goal'),
               ),
               const Divider(height: 1, indent: 64),
               ListTile(
-                leading: Icon(icons.streak, color: brand.streak),
+                leading: Icon(icons.streak, color: scheme.onSurfaceVariant),
                 title: Text(
                   '+${engine.streakBonusPerDay} per streak day '
                   '(up to +${engine.maxStreakBonus})',
@@ -215,7 +204,7 @@ class _PresentationCard extends StatelessWidget {
     );
     if (!ok || !context.mounted) return;
     await session.resetLiveData();
-    if (context.mounted) showToast(context, 'Your data was reset.');
+    if (context.mounted) showToast(context, 'Your data was reset');
   }
 
   @override
@@ -233,7 +222,7 @@ class _PresentationCard extends StatelessWidget {
             contentPadding: EdgeInsets.zero,
             title: const Text(
               'Demo data',
-              style: TextStyle(fontWeight: FontWeight.w600),
+              style: TextStyle(fontWeight: FontWeight.w500),
             ),
             subtitle: Text(
               demo

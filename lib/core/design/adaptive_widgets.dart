@@ -22,7 +22,8 @@ enum CardTone {
   /// quiet: outlined on Android, grouped card on iOS
   outlined,
 
-  /// the one card a screen is about (rich color on Android)
+  /// the one card a screen is about, same neutral surface, a little more
+  /// room and a bigger radius, the content inside carries the color
   hero,
 }
 
@@ -51,7 +52,7 @@ class AppCard extends StatelessWidget {
 
     final background = color ??
         switch (tone) {
-          CardTone.hero => ios ? scheme.surfaceContainerLow : scheme.primaryContainer,
+          CardTone.hero => scheme.surfaceContainerLow,
           CardTone.outlined => ios ? scheme.surfaceContainerLow : scheme.surface,
           CardTone.standard => scheme.surfaceContainerLow,
         };
@@ -99,7 +100,7 @@ class SectionHeader extends StatelessWidget {
     final theme = Theme.of(context);
     final ios = context.isCupertino;
     return Padding(
-      padding: const EdgeInsets.only(top: 28, bottom: 10),
+      padding: const EdgeInsets.only(top: 28, bottom: 8),
       child: Row(
         children: [
           Expanded(
@@ -108,7 +109,7 @@ class SectionHeader extends StatelessWidget {
               child: Text(
                 ios ? _titleCase(title) : title,
                 style: (ios ? theme.textTheme.titleLarge : theme.textTheme.titleMedium)
-                    ?.copyWith(fontWeight: FontWeight.w700),
+                    ?.copyWith(fontWeight: FontWeight.w600),
               ),
             ),
           ),
@@ -210,7 +211,7 @@ class _GroupButton extends StatelessWidget {
       button: true,
       selected: selected,
       child: SpringBuilder(
-        // shape morph: spatial spring (may overshoot slightly)
+        // shape morph: spatial spring
         value: selected ? 1 : 0,
         spring: (m) => m.fastSpatial,
         builder: (context, shapeT, _) => SpringBuilder(
@@ -240,7 +241,7 @@ class _GroupButton extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w500,
                             color: Color.lerp(
                               scheme.onSurfaceVariant,
                               scheme.onPrimary,
@@ -304,7 +305,7 @@ Future<T?> showAppSheet<T>(
           radius: 38,
           strong: true,
           child: Padding(
-            padding: EdgeInsets.fromLTRB(24, 10, 24, 20 + (insets > 0 ? 0 : bottomSafe)),
+            padding: EdgeInsets.fromLTRB(24, 8, 24, 20 + (insets > 0 ? 0 : bottomSafe)),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -312,10 +313,10 @@ Future<T?> showAppSheet<T>(
                 Center(
                   child: Container(
                     width: 36,
-                    height: 5,
+                    height: 4,
                     decoration: BoxDecoration(
                       color: Theme.of(sheetContext).colorScheme.outlineVariant,
-                      borderRadius: BorderRadius.circular(3),
+                      borderRadius: BorderRadius.circular(2),
                     ),
                   ),
                 ),

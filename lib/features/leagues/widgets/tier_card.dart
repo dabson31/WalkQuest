@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/design/motion.dart';
-import '../../../core/design/platform.dart';
 import '../../../core/design/shapes.dart';
 import '../../../core/design/typography.dart';
 import '../../../data/models/league.dart';
@@ -25,7 +24,6 @@ class TierCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final ios = context.isCupertino;
 
     return Semantics(
       button: true,
@@ -35,7 +33,7 @@ class TierCard extends StatelessWidget {
         spring: (m) => m.fastEffects,
         builder: (context, c, _) {
           final t = c.clamp(0.0, 1.0);
-          final selectedBg = ios ? scheme.surfaceContainerLow : scheme.secondaryContainer;
+          final selectedBg = scheme.surfaceContainerLow;
           return PressableScale(
             child: Material(
               color: Color.lerp(scheme.surfaceContainerLow, selectedBg, t),
@@ -88,7 +86,7 @@ class TierCard extends StatelessWidget {
                                 child: Row(
                                   children: [
                                     Icon(Icons.check, size: 16, color: scheme.primary),
-                                    const SizedBox(width: 6),
+                                    const SizedBox(width: 8),
                                     Expanded(child: Text(feature)),
                                   ],
                                 ),

@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import '../../core/design/adaptive_page.dart';
 import '../../core/design/adaptive_widgets.dart';
 import '../../core/design/app_icons.dart';
-import '../../core/design/platform.dart';
 import '../../core/design/shapes.dart';
 import '../../core/design/typography.dart';
 import '../../core/state/app_scope.dart';
@@ -54,19 +53,9 @@ class LeagueDetailScreen extends StatelessWidget {
                   Expanded(
                     child: Text(league.organization, style: theme.textTheme.titleMediumEmphasized),
                   ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: ShapeDecoration(
-                      color: scheme.secondaryContainer,
-                      shape: const StadiumBorder(),
-                    ),
-                    child: Text(
-                      '${league.tier.label} plan',
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: scheme.onSecondaryContainer,
-                      ),
-                    ),
+                  Text(
+                    '${league.tier.label} plan',
+                    style: theme.textTheme.labelMedium?.copyWith(color: scheme.onSurfaceVariant),
                   ),
                 ],
               ),
@@ -88,17 +77,20 @@ class LeagueDetailScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Invite code', style: theme.textTheme.labelLargeEmphasized),
+                Text(
+                  'Invite code',
+                  style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                ),
                 const SizedBox(height: 4),
                 Row(
                   children: [
                     Expanded(
                       child: SelectableText(
                         league.inviteCode,
-                        style: theme.textTheme.headlineSmallEmphasized.copyWith(letterSpacing: 2),
+                        style: theme.textTheme.headlineSmallEmphasized.mono,
                       ),
                     ),
-                    IconButton.filledTonal(
+                    IconButton(
                       tooltip: 'Copy code',
                       icon: Icon(icons.copy),
                       onPressed: () {
@@ -110,8 +102,8 @@ class LeagueDetailScreen extends StatelessWidget {
                   ],
                 ),
                 Text(
-                  'Share this code with your employees so they can join.',
-                  style: theme.textTheme.bodySmall,
+                  'Share this code with your employees so they can join',
+                  style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
                 ),
               ],
             ),
@@ -131,7 +123,7 @@ class LeagueDetailScreen extends StatelessWidget {
             child: Text(
               league.isAdmin
                   ? 'No challenges yet. Tap + to create the first one.'
-                  : 'No active challenges right now.',
+                  : 'No active challenges right now',
             ),
           ),
         for (final c in challenges) ...[
@@ -186,13 +178,11 @@ class _DashboardEntry extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final icons = AppIcons.of(context);
-    final ios = context.isCupertino;
     final insights = app.leagueInsights(app.leagueById(leagueId));
     final change = insights.weekOverWeekChange;
-    final fg = ios ? scheme.onSurface : scheme.onPrimaryContainer;
+    final fg = scheme.onSurface;
 
     return AppCard(
-      tone: CardTone.hero,
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute(builder: (_) => CompanyDashboardScreen(leagueId: leagueId)),
       ),
@@ -202,12 +192,12 @@ class _DashboardEntry extends StatelessWidget {
             width: 48,
             height: 48,
             decoration: ShapeDecoration(
-              color: scheme.tertiaryContainer,
-              shape: ios ? const CircleBorder() : AppShapes.cookie,
+              color: scheme.surfaceContainerHighest,
+              shape: AppShapes.iconTile(context),
             ),
-            child: Icon(icons.insights, color: scheme.onTertiaryContainer),
+            child: Icon(icons.insights, size: 20, color: scheme.onSurfaceVariant),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -216,16 +206,16 @@ class _DashboardEntry extends StatelessWidget {
                   'Company dashboard',
                   style: theme.textTheme.titleMediumEmphasized.copyWith(color: fg),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 4),
                 Text(
                   '${(insights.participationRate * 100).round()}% participation'
                   '${change == null ? '' : ' · ${change >= 0 ? '+' : ''}${(change * 100).round()}% steps vs last week'}',
-                  style: theme.textTheme.bodySmall?.copyWith(color: fg),
+                  style: theme.textTheme.bodySmall?.tabular.copyWith(color: scheme.onSurfaceVariant),
                 ),
               ],
             ),
           ),
-          Icon(icons.chevron, color: fg),
+          Icon(icons.chevron, color: scheme.onSurfaceVariant),
         ],
       ),
     );
